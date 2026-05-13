@@ -1,73 +1,76 @@
-# React + TypeScript + Vite
+# Prediction Market Frontend 📈
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A high-performance, real-time prediction market interface built with React 19, Vite, and Tailwind CSS. This application allows users to predict price movements (UP/DOWN) of various cryptocurrency pairs with real-time feedback and sub-second synchronization.
 
-Currently, two official plugins are available:
+## 🚀 Key Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Real-time Charting**: Integrated with TradingView Lightweight Charts for smooth, interactive price visualization.
+- **WebSocket Synchronization**: Sub-second updates for price data and round status changes using STOMP over SockJS.
+- **Monotonic Clock Sync**: Advanced time synchronization logic using `performance.now()` to prevent clock drift and client-side time manipulation.
+- **Dynamic Overlap Rounds**: Seamless transition between betting rounds with no downtime.
+- **Responsive UI**: Premium dark-mode design with smooth animations powered by Framer Motion.
+- **Secure Authentication**: JWT-based auth flow with automatic token refreshing and persistent sessions.
 
-## React Compiler
+## 🛠 Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Core**: React 19, TypeScript, Vite
+- **State Management**: Redux Toolkit, RTK Query (with automatic rehydration via Redux Persist)
+- **Styling**: Tailwind CSS 4, Framer Motion (Animations)
+- **Real-time**: StompJS, SockJS-client
+- **Charts**: Lightweight Charts (TradingView)
+- **Forms**: React Hook Form, Zod (Validation)
 
-## Expanding the ESLint configuration
+## 🏗 Project Structure
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```text
+src/
+├── components/     # Reusable UI components (Button, Table, Modal, etc.)
+├── hooks/          # Custom business logic hooks (useSocket, useTimeSync, useAuth)
+├── pages/          # Page layouts (Market, History, Auth)
+├── stores/         # Redux slices and API definitions (RTK Query)
+├── types/          # TypeScript interface definitions
+├── utils/          # Helper functions (Date formatting, JSON parsing)
+└── App.tsx         # Main entry point and routing
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## 🚦 Getting Started
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### Prerequisites
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- Node.js (v18 or higher)
+- npm or yarn
+
+### Installation
+
+1. Clone the repository
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Configure environment variables (see below)
+4. Start the development server:
+   ```bash
+   npm run dev
+   ```
+
+### Environment Variables
+
+Create a `.env` file in the root directory:
+
+```env
+VITE_API_URL=http://localhost:8081
 ```
+
+## ⏱ Time Synchronization Logic
+
+The application implements a "Server-side Source of Truth" approach for time management:
+1. On initial load, the client calculates the **Round Trip Time (RTT)** and `TimeOffset` against the server.
+2. Instead of relying on `Date.now()`, the countdown logic uses a **Monotonic Clock** (`performance.now()`).
+3. This ensures that the UI countdown remains accurate even if the user changes their system clock or the browser throttles the background tab.
+
+## 🔌 WebSocket Architecture
+
+To optimize performance and reduce battery consumption on mobile devices:
+- A **Single Shared Connection** is established using `useSocket`.
+- Data streams (Price updates and Round events) are multiplexed through this connection.
+- A **Global Event Bus** (Window DispatchEvent) is used to broadcast price updates to specific components (like the Chart) without triggering unnecessary React re-renders.
